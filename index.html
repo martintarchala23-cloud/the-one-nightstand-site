@@ -139,6 +139,20 @@ footer .mark{display:inline-block;margin-top:28px}
 .btn:disabled{opacity:.6;cursor:default}
 footer .form-note{min-height:1.6em;margin-top:12px;color:var(--glow);font-weight:600}
 footer .fine{font-size:13px;margin-top:4px}
+.notes{text-align:center}
+.notes .lede{margin-inline:auto}
+.note-form{max-width:640px;margin:28px auto 0;text-align:left;display:flex;flex-direction:column;gap:14px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:14px;font-weight:600;color:var(--glow)}
+.field label span{font-weight:400;color:var(--muted)}
+.field input,.field select,.field textarea{font:inherit;color:var(--text);background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:11px 16px;width:100%;min-width:0}
+.field textarea{resize:vertical;min-height:130px}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted)}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{outline:2px solid var(--glow);outline-offset:3px;border-color:var(--glow)}
+.note-form .btn{align-self:flex-start}
+.notes .note-msg{min-height:1.6em;margin-top:14px;color:var(--glow);font-weight:600}
+@media (max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}}
 
 @media (max-width:700px){
   .lineup{grid-template-columns:minmax(0,1fr)}
@@ -178,6 +192,7 @@ footer .fine{font-size:13px;margin-top:4px}
       <a href="#features">Features</a>
       <a href="#lineup">Lineup</a>
       <a href="#team">Meet the team</a>
+      <a href="#notes">Leave a note</a>
     </nav>
   </div>
 </header>
@@ -451,6 +466,42 @@ footer .fine{font-size:13px;margin-top:4px}
 </div>
 </main>
 
+<section id="notes" class="notes">
+  <div class="wrap">
+    <h2>Leave us a note</h2>
+    <p class="lede">Ask a question, leave a review, or tell us what you think.</p>
+    <form class="note-form" id="notes-form" name="notes" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="notes">
+      <p class="sr"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="fields">
+        <div class="field">
+          <label for="note-name">Name <span>(optional)</span></label>
+          <input type="text" id="note-name" name="name" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="note-email">Email <span>(optional, if you'd like a reply)</span></label>
+          <input type="email" id="note-email" name="email" autocomplete="email">
+        </div>
+      </div>
+      <div class="field">
+        <label for="note-type">Type of note</label>
+        <select id="note-type" name="type">
+          <option>Question</option>
+          <option>Review</option>
+          <option>Suggestion</option>
+          <option>Something else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="note-message">Your note</label>
+        <textarea id="note-message" name="message" rows="5" maxlength="2000" required placeholder="Write your question or review here"></textarea>
+      </div>
+      <button type="submit" class="btn solid" id="note-btn">Send note</button>
+    </form>
+    <p class="note-msg" id="note-status" aria-live="polite"></p>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <h2>Be the first to know</h2>
@@ -653,6 +704,29 @@ footer .fine{font-size:13px;margin-top:4px}
       .catch(function(){
         btn.disabled = false;
         note.textContent = "Sorry, that didn't go through. Please try again later.";
+      });
+  });
+})();
+
+(function(){
+  var form = document.getElementById('notes-form');
+  var msg = document.getElementById('note-status');
+  var btn = document.getElementById('note-btn');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    btn.disabled = true;
+    msg.textContent = 'Sending...';
+    var body = new URLSearchParams(new FormData(form)).toString();
+    fetch('/', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:body})
+      .then(function(r){
+        if(!r.ok) throw new Error('status ' + r.status);
+        form.reset();
+        form.hidden = true;
+        msg.textContent = 'Thanks, we got your note.';
+      })
+      .catch(function(){
+        btn.disabled = false;
+        msg.textContent = "Sorry, that didn't go through. Please try again later.";
       });
   });
 })();
